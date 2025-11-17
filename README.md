@@ -1,6 +1,6 @@
 # vly.money Claude Skill
 
-A 【Claude skill](https://skillsmp.com/) that enables crypto payment link generation and X402 protocol support for vly.money wallet.
+A [Claude skill](https://skillsmp.com/) that enables crypto payment link generation and X402 protocol support for vly.money wallet.
 
 ## Features
 
