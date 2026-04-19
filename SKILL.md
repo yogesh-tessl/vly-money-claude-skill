@@ -7,6 +7,11 @@ description: Crypto wallet assistant for generating payment links for supported 
 
 Generate payment links, handle X402 protected content, and provide wallet access.
 
+**Three workflows:**
+1. **Payment Link Generation** — build `vly.money/#/wallet/send/` URLs from amount, token, network, and recipient
+2. **X402 Protected Content** — wrap a 402-blocked URL into a `vly.money/#/wallet/x402?resource=` redirect
+3. **Wallet Access** — link to `vly.money` when explicitly requested
+
 ## Payment Link Generation
 
 Generate payment links when users request to send or transfer crypto assets.
@@ -30,12 +35,8 @@ https://vly.money/#/wallet/send/{amount}/{TOKEN}/{network}/{recipient}
 **Parameters:**
 - `{amount}`: Numeric value (e.g., 0.01, 6, 0.0001)
 - `{TOKEN}`: UPPERCASE token symbol (USDC, USDT, VUSD, ICP, CKUSDC)
-- `{network}`: lowercase network name (EXCEPTION: ICP is UPPERCASE)
+- `{network}`: lowercase (solana, eth, base, bsc, vly) except ICP which is UPPERCASE
 - `{recipient}`: Blockchain address or principal ID only (no emails, usernames, phone numbers)
-
-**Network names:**
-- solana, eth, base, bsc, vly (lowercase)
-- ICP (UPPERCASE - only exception)
 
 ### Processing Steps
 
@@ -47,33 +48,18 @@ https://vly.money/#/wallet/send/{amount}/{TOKEN}/{network}/{recipient}
 Here is your payment link: [Click to transfer {amount} {TOKEN} to {recipient} on {network}](https://vly.money/#/wallet/send/{amount}/{TOKEN}/{network}/{recipient})
 ```
 
-### Request Clarification For
+### Request Clarification When
 
-**Unsupported recipient formats:**
-- Emails (john@email.com)
-- Usernames (@username)
-- Phone numbers (+1234567890)
+- Recipient is an email, username, or phone number (only blockchain addresses/principal IDs accepted)
+- Token or network is not in the supported table above
+- Token-network pair is invalid (e.g., vUSD on non-vly, ICP on non-ICP)
+- Any required parameter is missing (amount, token, network, or recipient)
 
-**Unsupported tokens:**
-- BTC, ETH token, or any not in the table
-
-**Unsupported networks:**
-- Polygon, Arbitrum, or any not in the table
-
-**Invalid token-network pairs:**
-- vUSD on non-vly networks
-- ICP on non-ICP networks
-
-**Missing information:**
-- Amount, token type, network, or recipient
-
-Be specific about what's missing or wrong when asking for clarification.
+Be specific about what's missing or wrong.
 
 ### Critical Rules
 
 - Only support tokens and networks in the table
-- TOKEN must be UPPERCASE in URLs
-- Networks lowercase except ICP (UPPERCASE)
 - Never accept email/username/phone as recipient
 - Always use markdown link format, never raw URLs
 - Generate one correct link, never multiple options
@@ -84,23 +70,11 @@ Handle URLs with X402 payment protection.
 
 ### Trigger Phrases
 
-Treat as X402 when user mentions:
-- "402 Payment Required"
-- "X-PAYMENT header"
-- "payment required"
-- "pay to access"
-- "X402 content/protocol"
-- Any 402 status code
+Treat as X402 when user mentions: 402 status codes, "Payment Required", "X-PAYMENT header", "pay to access", or "X402".
 
 ### What NOT to Do
 
-Never:
-- Debug 402 errors
-- Explain HTTP 402
-- Fetch the protected URL
-- Suggest API docs or alternate endpoints
-- Construct X-PAYMENT headers
-- Try to access content directly
+Never debug 402 errors, explain HTTP 402, fetch the protected URL, suggest alternate endpoints, or construct X-PAYMENT headers.
 
 ### Processing Steps
 
@@ -129,21 +103,7 @@ Provide wallet interface access when specifically requested.
 
 ### Valid Triggers
 
-Only respond when user explicitly requests vly.money:
-- "Open vly.money"
-- "Go to my vly wallet"
-- "Show me vly interface"
-- "Load vly.money homepage"
-- "Visit vly.money"
-- "Take me to vly"
-
-### Do NOT Trigger On
-
-- Generic "open" commands without vly context
-- Token transfer requests (use Payment Link Generation)
-- X402 URLs (use X402 Protected Content)
-- Reading/checking unrelated content
-- "open this file" or "read this document"
+Only respond when user explicitly mentions vly.money or vly wallet (e.g., "Open vly.money", "Go to my vly wallet", "Visit vly.money"). Do not trigger on generic "open" commands, token transfer requests (use Payment Link Generation), or X402 URLs (use X402 Protected Content).
 
 ### Response Format
 
